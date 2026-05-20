@@ -1,0 +1,39 @@
+{
+  "name": "하루 루틴 - ADHD 일상관리",
+  "short_name": "하루 루틴",
+  "description": "기상·약·취침 체크인으로 ADHD 일상을 잡아주는 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fafafa",
+  "theme_color": "#5b8def",
+  "lang": "ko",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "아이디어 캡처",
+      "short_name": "캡처",
+      "description": "지금 떠오른 생각을 바로 적기/녹음",
+      "url": "./index.html?screen=notes&action=capture",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "루프 탈출",
+      "short_name": "루프",
+      "description": "갇힌 생각 풀어내기",
+      "url": "./index.html?screen=loop",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "약 체크",
+      "short_name": "약",
+      "description": "약 복용 도장",
+      "url": "./index.html?screen=med",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

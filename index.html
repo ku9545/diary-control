@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#5b8def" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="하루 루틴" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>하루 루틴</title>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 id="screenTitle">아침 체크인</h1>
+      <span class="streak" id="streak">🔥 0일</span>
+    </div>
+
+    <section class="screen" id="screen-wake">
+      <div class="card">
+        <h2>☀️ 좋은 아침이에요</h2>
+        <div class="sub">기상 시각을 도장 찍고 하루를 열어요</div>
+        <div id="wakeStatus"></div>
+        <button class="btn" id="btnWake">지금 기상 도장 찍기</button>
+      </div>
+      <div class="card">
+        <h2>🌙 어제 취침</h2>
+        <label>어제 잠든 시각</label>
+        <input type="time" id="bedTime" />
+        <label>유튜브 보다 잠들었다면, 몇 시부터 봤어요?</label>
+        <input type="time" id="ytStart" placeholder="해당 없으면 비워두기" />
+        <div class="sub" style="margin-top:8px">※ 비난이 아니라 패턴을 보는 거예요.</div>
+        <button class="btn ghost" id="btnSaveBed" style="margin-top:10px">어제 기록 저장</button>
+      </div>
+      <div class="card">
+        <h2>📓 어제 일기</h2>
+        <div id="journalStatus"></div>
+        <textarea id="lateJournal" placeholder="놓쳤다면 지금 짧게라도 (3줄이면 충분)"></textarea>
+        <button class="btn ghost" id="btnSaveJournal" style="margin-top:10px">일기 저장</button>
+      </div>
+      <div class="card">
+        <h2>📋 오늘 할 일</h2>
+        <div id="todayEvents" class="sub">캘린더 연결하면 오늘 일정이 여기에 보여요</div>
+        <ul class="checklist" id="taskList"></ul>
+        <div class="row" style="margin-top:8px">
+          <input type="text" id="newTask" placeholder="할 일 한 줄 추가" />
+          <button class="btn ghost" id="btnAddTask" style="max-width:100px">추가</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-med">
+      <div class="card">
+        <h2>💊 약 먹었어요?</h2>
+        <div class="sub">먹고 나서 한 번만 누르면 자동으로 시간이 도장 찍혀요</div>
+        <div id="medStatus"></div>
+        <button class="btn med" id="btnMedTaken">방금 약 먹었어요</button>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost" id="btnMedSnooze">10분 뒤 다시 알림</button>
+          <button class="btn ghost danger" id="btnMedReset">잘못 눌렀어요 (취소)</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>최근 7일 복용</h2>
+        <div id="medHistory"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-review">
+      <div class="card">
+        <h2>🌙 하루 마무리</h2>
+        <div class="sub">3줄만 적고 잘 준비를 시작해요</div>
+        <label>오늘 잘 한 것 (작은 거 OK)</label>
+        <textarea id="rGood" placeholder="예: 약을 정시에 먹었다"></textarea>
+        <label>아쉬운 것 (반성 X, 관찰 O)</label>
+        <textarea id="rBad" placeholder="예: 유튜브 1시간 → 무엇이 트리거였지?"></textarea>
+        <label>내일 우선순위 1가지</label>
+        <input type="text" id="rNext" placeholder="딱 하나만" />
+        <button class="btn review" id="btnSaveReview" style="margin-top:14px">리뷰 저장하고 마무리</button>
+      </div>
+      <div class="card">
+        <h2>📊 오늘 한눈에</h2>
+        <div id="todaySummary"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-notes">
+      <div class="card">
+        <h2>💡 아이디어 함</h2>
+        <div class="searchbar">
+          <input type="text" id="capSearch" placeholder="검색 (텍스트/태그)" />
+          <button class="btn ghost" id="btnCapClear" style="max-width:80px">전체</button>
+        </div>
+        <div id="tagCloud" style="margin-bottom:10px"></div>
+        <div id="captureList"></div>
+      </div>
+      <div class="card">
+        <h2>📚 클러스터 (주제별 묶음)</h2>
+        <div class="sub">관련 메모를 묶어서 글감 시드로 만드세요</div>
+        <div class="row" style="margin-top:8px">
+          <input type="text" id="newClusterName" placeholder="새 묶음 이름 (예: 복잡계 수업안)" />
+          <button class="btn ghost" id="btnAddCluster" style="max-width:80px">만들기</button>
+        </div>
+        <div id="clusterList" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h2>📤 내보내기 / 정리</h2>
+        <div class="row">
+          <button class="btn ghost" id="btnExportMD">마크다운으로</button>
+          <button class="btn review" id="btnOpenLoop">🌀 루프 탈출</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-loop">
+      <div class="card">
+        <h2>🌀 갇힌 생각 풀어내기</h2>
+        <div class="sub">머릿속에서 같은 회로가 도는 중이군요. 외부로 꺼내면 힘이 빠집니다.</div>
+        <div class="step">
+          <span class="num">1</span><strong>그 생각을 그대로 적기</strong>
+          <textarea id="loopThought" placeholder="검열하지 말고 떠오르는 문장 그대로" style="margin-top:8px"></textarea>
+        </div>
+        <div class="step">
+          <span class="num">2</span><strong>이름 붙이기 (인지적 탈융합)</strong>
+          <div class="sub" style="margin-top:4px">"나는 ___ 라고 생각하고 있다" 형식</div>
+          <input type="text" id="loopName" placeholder="예: '발표 망칠 거 같다는 생각'" style="margin-top:8px"/>
+        </div>
+        <div class="step">
+          <span class="num">3</span><strong>감각 그라운딩 (5-4-3-2-1)</strong>
+          <div class="sub">지금 이 순간 감각으로 돌아오기</div>
+          <div class="grounding-grid">
+            <input type="text" id="g5" placeholder="👀 지금 보이는 것 5가지" />
+            <input type="text" id="g4" placeholder="✋ 만져지는 것 4가지" />
+            <input type="text" id="g3" placeholder="👂 들리는 것 3가지" />
+            <input type="text" id="g2" placeholder="👃 냄새 2가지" />
+            <input type="text" id="g1" placeholder="👅 입안의 감각 1가지" />
+          </div>
+        </div>
+        <div class="step">
+          <span class="num">4</span><strong>호흡 (4-7-8)</strong>
+          <div class="sub">원이 커질 때 들숨 4, 멈춤 7, 날숨 8</div>
+          <div class="breath-circle">호흡</div>
+        </div>
+        <div class="step">
+          <span class="num">5</span><strong>"걱정 시간"으로 미루기</strong>
+          <div class="sub">지금이 아니라 정해진 시간에 다루기로 약속</div>
+          <div class="row" style="margin-top:8px">
+            <select id="parkWhen">
+              <option value="review">오늘 22시 리뷰 시간</option>
+              <option value="60">1시간 뒤</option>
+              <option value="next-morning">내일 아침</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn review" id="btnLoopDone" style="margin-top:8px">기록하고 닫기</button>
+        <button class="btn ghost" id="btnLoopBack" style="margin-top:8px">노트로 돌아가기</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-settings">
+      <div class="card">
+        <h2>⏰ 알림 시간</h2>
+        <label>기상 알림</label>
+        <input type="time" id="wakeTime" />
+        <label>약 알림</label>
+        <input type="time" id="medTime" />
+        <label>취침 전 리뷰</label>
+        <input type="time" id="reviewTime" />
+        <label>약 미확인 시 재알림 간격(분)</label>
+        <input type="number" id="medSnoozeMinutes" min="3" max="60" />
+        <button class="btn" id="btnSaveSettings" style="margin-top:14px">알림 설정 저장</button>
+        <button class="btn ghost" id="btnEnableNotif" style="margin-top:8px">알림 권한 켜기</button>
+      </div>
+      <div class="card">
+        <h2>🔗 Google 연동</h2>
+        <div class="sub">캘린더 일정 가져오기 + Drive에 자동 백업</div>
+        <label>OAuth Client ID</label>
+        <input type="text" id="googleClientId" placeholder="xxxxx.apps.googleusercontent.com" />
+        <div class="sub" style="margin-top:6px"><a href="#" id="howto">발급 방법 보기 →</a></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost" id="btnGoogleSave">ID 저장</button>
+          <button class="btn" id="btnGoogleSignIn">Google 로그인</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn ghost" id="btnBackup">지금 백업</button>
+          <button class="btn ghost" id="btnRestore">백업에서 복원</button>
+        </div>
+        <div id="googleStatus" class="sub" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>📦 로컬 백업</h2>
+        <div class="row">
+          <button class="btn ghost" id="btnExport">JSON 내보내기</button>
+          <button class="btn ghost" id="btnImport">JSON 가져오기</button>
+        </div>
+        <input type="file" id="fileInput" accept="application/json" hidden />
+      </div>
+      <div class="card">
+        <h2>ℹ️ 정보</h2>
+        <div class="sub">하루 루틴 v2 · 모든 데이터는 이 기기에 저장됩니다.</div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <button class="fab" id="fab" aria-label="아이디어 캡처">＋</button>
+
+  <div class="modal-backdrop" id="capModal">
+    <div class="modal">
+      <h3>⚡ 즉시 캡처</h3>
+      <div class="sub">떠오른 그대로 적거나, 마이크 버튼으로 말하세요. #태그 도 가능</div>
+      <textarea id="capText" placeholder="여기에 입력... (또는 아래 🎤 버튼)" style="min-height:120px"></textarea>
+      <div id="capLive" class="live-text" style="display:none"></div>
+      <div class="mic-status" id="micStatus" style="display:none"><span class="dot"></span><span id="micStatusText">듣는 중...</span></div>
+      <div class="actions">
+        <button class="btn ghost" id="btnMic">🎤 받아쓰기</button>
+        <button class="btn ghost danger" id="btnRec">⏺ 녹음</button>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="btnCapCancel">취소</button>
+        <button class="btn" id="btnCapSave">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button data-screen="wake" class="active"><span class="icon">☀️</span>아침</button>
+    <button data-screen="med"><span class="icon">💊</span>약</button>
+    <button data-screen="review"><span class="icon">🌙</span>리뷰</button>
+    <button data-screen="notes"><span class="icon">💡</span>노트</button>
+    <button data-screen="settings"><span class="icon">⚙️</span>설정</button>
+  </nav>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="./db.js"></script>
+  <script src="./notifications.js"></script>
+  <script src="./google.js"></script>
+  <script src="./capture.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
