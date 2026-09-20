@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한중일미 감정어 지도</title>
+<style>
+:root{
+  --paper:#fff; --ink:#191C21; --ink2:#41454B; --muted:#6E7169;
+  --rule:#D6D7CF; --rule2:#B9BAB1; --wash:#F5F5F1;
+  --ko:#2C6B66; --zh:#9A3A2A; --ja:#424784; --en:#756327;
+  --f-serif:"Noto Serif CJK KR","Noto Serif KR",serif;
+  --f-sans:"Noto Sans CJK KR","Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  --f-mono:"Noto Sans Mono CJK KR","IBM Plex Mono",monospace;
+  --f-zh:"Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  --f-ja:"Noto Sans CJK JP","Noto Sans JP",sans-serif;
+}
+@media screen and (prefers-color-scheme:dark){
+  :root{--paper:#15171B;--ink:#E9E8E2;--ink2:#B5B8B2;--muted:#8B8F89;
+        --rule:#2F343B;--rule2:#434952;--wash:#1D2025;
+        --ko:#5FB3AC;--zh:#E08A76;--ja:#96A0E8;--en:#C9B26A;}
+}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+body{margin:0; background:var(--paper); color:var(--ink);
+     font-family:var(--f-sans); font-size:9.2pt; line-height:1.42}
+.page{max-width:186mm; margin:0 auto; padding:14mm 10mm 18mm}
+
+/* ---------- masthead ---------- */
+.mast{border-bottom:1.6pt solid var(--ink); padding-bottom:5mm; margin-bottom:4mm}
+.kicker{font-family:var(--f-mono); font-size:7pt; letter-spacing:.18em; color:var(--muted); margin:0 0 2.5mm}
+h1{font-family:var(--f-serif); font-size:23pt; font-weight:700; margin:0; letter-spacing:-.01em; line-height:1.12}
+h1 em{display:block; font-family:var(--f-sans); font-size:.42em; font-weight:400;
+      font-style:normal; color:var(--ink2); letter-spacing:.02em; margin-top:2mm}
+.abstract{margin:4mm 0 0; display:grid; grid-template-columns:1fr 62mm; gap:6mm; align-items:start}
+.abstract p{margin:0; font-size:9pt; line-height:1.55; color:var(--ink2)}
+.abstract b{color:var(--ink)}
+.key{border:.5pt solid var(--rule2); padding:3mm 3.5mm; background:var(--wash)}
+.key dt{font-family:var(--f-mono); font-size:7pt; letter-spacing:.14em;
+        color:var(--muted); margin:0 0 1.5mm}
+.key ul{margin:0; padding:0; list-style:none; font-size:8.2pt; line-height:1.5}
+.key li{display:flex; gap:2mm}
+.key .g{font-family:var(--f-mono); width:4mm; flex:none; text-align:center}
+.g3{color:var(--ko)} .g2{color:var(--en)} .g1{color:var(--zh)}
+
+/* ---------- part / section heads ---------- */
+.part{margin-top:8mm; border-top:1.2pt solid var(--ink); padding-top:2.5mm;
+      display:flex; align-items:baseline; gap:4mm; break-after:avoid}
+.part .n{font-family:var(--f-mono); font-size:7.5pt; letter-spacing:.14em; color:var(--ko)}
+.part h2{font-family:var(--f-serif); font-size:14pt; font-weight:700; margin:0}
+.part .c{margin-left:auto; font-family:var(--f-mono); font-size:7pt; color:var(--muted)}
+.note{margin:2mm 0 4mm; font-size:8.4pt; color:var(--muted); line-height:1.5; max-width:150mm}
+h3{font-family:var(--f-sans); font-size:8pt; font-weight:700; letter-spacing:.12em;
+   color:var(--muted); margin:5mm 0 1.5mm; display:flex; align-items:center; gap:3mm;
+   break-after:avoid}
+h3::after{content:""; flex:1; height:.4pt; background:var(--rule)}
+
+/* ---------- part 1 table ---------- */
+table{width:100%; border-collapse:collapse; table-layout:fixed}
+thead{display:table-header-group}
+th{font-family:var(--f-sans); font-size:6.9pt; letter-spacing:.1em; font-weight:500;
+   text-align:left; padding:1mm 2mm 1mm 0; border-bottom:.6pt solid var(--rule2); color:var(--muted)}
+th.c1{color:var(--ko)} th.c2{color:var(--zh)} th.c3{color:var(--ja)} th.c4{color:var(--en)}
+td{padding:1.4mm 2mm 1.4mm 0; border-bottom:.4pt solid var(--rule); vertical-align:top;
+   font-size:9pt; line-height:1.3; word-break:keep-all}
+tr{break-inside:avoid}
+col.g{width:8mm}
+.zh{font-family:var(--f-zh)} .ja{font-family:var(--f-ja)}
+.rm{display:block; font-family:var(--f-mono); font-size:6.6pt; color:var(--muted); line-height:1.35; margin-top:.3mm}
+td.fit{font-family:var(--f-mono); font-size:9pt; text-align:center; padding-right:0}
+td.fit[data-f="3"]{color:var(--ko)} td.fit[data-f="2"]{color:var(--en)} td.fit[data-f="1"]{color:var(--zh)}
+tr.n td{border-bottom:.4pt solid var(--rule); padding-top:0; padding-bottom:1.6mm}
+tr.n p{margin:0; font-size:7.6pt; line-height:1.45; color:var(--muted);
+       border-left:1.2pt solid var(--rule2); padding-left:2.5mm}
+
+/* ---------- part 2 entries ---------- */
+.lang{display:flex; align-items:baseline; gap:3mm; margin:6mm 0 2mm;
+      padding-bottom:1.2mm; border-bottom:1pt solid currentColor; break-after:avoid}
+.lang.ko{color:var(--ko)} .lang.zh{color:var(--zh)}
+.lang.ja{color:var(--ja)} .lang.en{color:var(--en)}
+.lang .nm{font-family:var(--f-serif); font-size:12pt; font-weight:700}
+.lang .ct{margin-left:auto; font-family:var(--f-mono); font-size:7pt; color:var(--muted)}
+.ent{columns:2; column-gap:7mm; column-rule:.4pt solid var(--rule)}
+.e{break-inside:avoid; margin:0 0 2.6mm; padding-bottom:2.4mm; border-bottom:.4pt dotted var(--rule2)}
+.e .h{margin:0 0 .8mm; line-height:1.3}
+.e .t{font-size:10.5pt; font-weight:700}
+.e.ko .t{color:var(--ko)} .e.zh .t{color:var(--zh); font-family:var(--f-zh)}
+.e.ja .t{color:var(--ja); font-family:var(--f-ja)} .e.en .t{color:var(--en)}
+.e .r{font-family:var(--f-mono); font-size:6.8pt; color:var(--muted); margin-left:1.5mm}
+.e .d{margin:0; font-size:8.4pt; line-height:1.48; word-break:keep-all}
+.e .m{margin:.8mm 0 0; font-size:7.6pt; line-height:1.45; color:var(--muted); word-break:keep-all}
+.e .m::before{content:"대응 "; font-family:var(--f-mono); font-size:6.2pt; letter-spacing:.1em}
+.e .m b{color:var(--ink2)}
+
+/* ---------- part 3 ---------- */
+.f{break-inside:avoid; padding:2.8mm 0; border-bottom:.4pt solid var(--rule);
+   display:grid; grid-template-columns:20mm 1fr; gap:4mm}
+.f .tg{font-family:var(--f-mono); font-size:6.8pt; letter-spacing:.1em; color:var(--ko); padding-top:.6mm}
+.f h4{margin:0 0 1.2mm; font-size:9.6pt; font-weight:700; word-break:keep-all}
+.f p{margin:0; font-size:8.4pt; line-height:1.5; color:var(--ink2); word-break:keep-all}
+.chain{margin:0 0 1.5mm; font-size:8.6pt; line-height:1.7}
+.cp{padding:.3mm 1.4mm; font-weight:700}
+.cp.ko{color:var(--ko)} .cp.zh{color:var(--zh); font-family:var(--f-zh)}
+.cp.ja{color:var(--ja); font-family:var(--f-ja)} .cp.en{color:var(--en)}
+.cp.no{color:var(--muted); font-weight:400; font-family:var(--f-mono); font-size:7.4pt;
+       border:.4pt dashed var(--rule2)}
+.eq{color:var(--muted); font-family:var(--f-mono); font-size:7pt; margin:0 .8mm}
+
+/* ---------- close ---------- */
+.close{margin-top:5mm; padding:3.5mm 4mm; background:var(--wash);
+       border-left:1.6pt solid var(--ko); break-inside:avoid}
+.close p{margin:0 0 2mm; font-size:8.6pt; line-height:1.55; color:var(--ink2); word-break:keep-all}
+.close p:last-child{margin:0}
+.close b{color:var(--ink)}
+.foot{margin-top:5mm; padding-top:2.5mm; border-top:.6pt solid var(--rule);
+      font-size:7.4pt; line-height:1.5; color:var(--muted); columns:2; column-gap:7mm}
+.foot p{margin:0 0 1.8mm; break-inside:avoid}
+.foot b{color:var(--ink2)}
+
+@page{size:A4; margin:13mm 11mm}
+@media print{
+  body{font-size:8.8pt; background:#fff; color:#191C21}
+  .page{max-width:none; margin:0; padding:0}
+  .part{break-before:page}
+  .part.first{break-before:auto}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="mast">
+  <p class="kicker">COMPARATIVE LEXICON OF EMOTION · 韓 · 中 · 日 · EN</p>
+  <h1>한중일미 감정어 지도<em>번역되는 말, 번역되지 않는 말 — 106개 어휘 대조</em></h1>
+  <div class="abstract">
+    <p>감정 어휘는 언어마다 <b>같은 의미 공간을 다르게 분할</b>한다. 쾌–불쾌와 각성이라는 두 축 위의 지형은 대체로 공유하지만, 어디에 선을 긋고 이름을 붙였는지가 다르다. <b>1부</b>는 네 언어가 같은 자리를 같은 방식으로 자른 어휘 47항목, <b>2부</b>는 한 언어만 선을 그은 어휘 59항목, <b>3부</b>는 그 둘을 가로질러 읽었을 때 드러나는 패턴이다.</p>
+    <div class="key">
+      <dt>정합도</dt>
+      <ul>
+        <li><span class="g g3">◎</span><span>거의 일치 — 의미·용법 모두 대응</span></li>
+        <li><span class="g g2">○</span><span>대체로 대응 — 범위·빈도가 다름</span></li>
+        <li><span class="g g1">△</span><span>부분 대응 — 한쪽에 잔여 의미</span></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PART 1 ================= -->
+<div class="part first"><span class="n">1부</span><h2>네 언어가 함께 가진 말</h2><span class="c">47 항목 · 7 범주</span></div>
+<p class="note">정서 범주별로 묶었다. 한자어가 공유되는 한·중·일 사이에서는 표기가 같아도 의미 폭이 다른 경우가 많아, 그 차이는 각주로 표시했다. 로마자는 중국어 병음, 일본어 헵번식.</p>
+
+<h3>기본 정서 — 여섯 얼굴</h3>
+<table><colgroup><col><col><col><col><col class="g"></colgroup>
+<thead><tr><th class="c1">한국어 KO</th><th class="c2">中文 ZH</th><th class="c3">日本語 JA</th><th class="c4">English EN</th><th></th></tr></thead>
+<tbody>
+<tr><td>기쁨 · 기쁘다</td><td class="zh">喜悦 · 高兴<span class="rm">xǐyuè · gāoxìng</span></td><td class="ja">喜び · 嬉しい<span class="rm">yorokobi · ureshii</span></td><td>joy · happiness</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>슬픔 · 슬프다</td><td class="zh">悲伤 · 难过<span class="rm">bēishāng · nánguò</span></td><td class="ja">悲しみ<span class="rm">kanashimi</span></td><td>sadness</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>분노 · 화</td><td class="zh">愤怒 · 生气<span class="rm">fènnù · shēngqì</span></td><td class="ja">怒り<span class="rm">ikari</span></td><td>anger</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>두려움 · 무섭다</td><td class="zh">恐惧 · 害怕<span class="rm">kǒngjù · hàipà</span></td><td class="ja">恐れ · 怖い<span class="rm">osore · kowai</span></td><td>fear · scared</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>놀람</td><td class="zh">惊讶 · 吃惊<span class="rm">jīngyà · chījīng</span></td><td class="ja">驚き<span class="rm">odoroki</span></td><td>surprise</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>혐오 · 역겨움</td><td class="zh">厌恶 · 恶心<span class="rm">yànwù · ěxin</span></td><td class="ja">嫌悪 · むかつく<span class="rm">ken'o · mukatsuku</span></td><td>disgust</td><td class="fit" data-f="2">○</td></tr>
+<tr class="n"><td colspan="5"><p>한국어 ‘혐오’는 2010년대 이후 사회적 차별 담론어로 의미가 크게 이동해, 음식·냄새에 대한 생리적 disgust와 분리되는 중.</p></td></tr>
+</tbody></table>
+
+<h3>사랑과 애착</h3>
+<table><colgroup><col><col><col><col><col class="g"></colgroup>
+<thead><tr><th class="c1">한국어 KO</th><th class="c2">中文 ZH</th><th class="c3">日本語 JA</th><th class="c4">English EN</th><th></th></tr></thead>
+<tbody>
+<tr><td>사랑</td><td class="zh">爱<span class="rm">ài</span></td><td class="ja">愛<span class="rm">ai</span></td><td>love</td><td class="fit" data-f="2">○</td></tr>
+<tr class="n"><td colspan="5"><p>일본어 愛는 일상 발화에서 거의 쓰이지 않고 好き(suki)가 그 자리를 대신한다. 같은 글자라도 발화 빈도가 다르면 감정 경험도 다르게 조직된다.</p></td></tr>
+<tr><td>애정</td><td class="zh">爱情 · 感情<span class="rm">àiqíng · gǎnqíng</span></td><td class="ja">愛情<span class="rm">aijō</span></td><td>affection</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>그리움 · 보고 싶다</td><td class="zh">思念 · 想念<span class="rm">sīniàn · xiǎngniàn</span></td><td class="ja">恋しさ · 会いたい<span class="rm">koishisa · aitai</span></td><td>longing · missing</td><td class="fit" data-f="2">○</td></tr>
+<tr><td>설렘</td><td class="zh">心动<span class="rm">xīndòng</span></td><td class="ja">ときめき<span class="rm">tokimeki</span></td><td>butterflies · flutter</td><td class="fit" data-f="2">○</td></tr>
+<tr class="n"><td colspan="5"><p>한·중·일은 모두 단일 명사를 가졌지만 영어는 관용구(butterflies in the stomach)로만 표현. 동아시아 쪽이 이 정서를 더 촘촘히 어휘화한 사례.</p></td></tr>
+<tr><td>질투</td><td class="zh">嫉妒 · 吃醋<span class="rm">jídù · chīcù</span></td><td class="ja">嫉妬 · やきもち<span class="rm">shitto · yakimochi</span></td><td>jealousy</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>부러움</td><td class="zh">羡慕<span class="rm">xiànmù</span></td><td class="ja">羨ましい<span class="rm">urayamashii</span></td><td>envy</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>미움 · 증오</td><td class="zh">憎恨 · 讨厌<span class="rm">zēnghèn · tǎoyàn</span></td><td class="ja">憎しみ · 嫌い<span class="rm">nikushimi · kirai</span></td><td>hatred · dislike</td><td class="fit" data-f="3">◎</td></tr>
+</tbody></table>
+
+<h3>자기의식 정서 — 나를 보는 나</h3>
+<table><colgroup><col><col><col><col><col class="g"></colgroup>
+<thead><tr><th class="c1">한국어 KO</th><th class="c2">中文 ZH</th><th class="c3">日本語 JA</th><th class="c4">English EN</th><th></th></tr></thead>
+<tbody>
+<tr><td>수치심 · 부끄러움</td><td class="zh">羞耻<span class="rm">xiūchǐ</span></td><td class="ja">恥 · 恥ずかしい<span class="rm">haji · hazukashii</span></td><td>shame</td><td class="fit" data-f="2">○</td></tr>
+<tr class="n"><td colspan="5"><p>영어 shame은 ‘존재 전체가 잘못됨’을 뜻해 guilt와 날카롭게 구분되지만, 동아시아 3국의 恥 계열은 수치와 겸연쩍음을 한 단어에 담는다.</p></td></tr>
+<tr><td>죄책감</td><td class="zh">内疚 · 罪恶感<span class="rm">nèijiù · zuì'ègǎn</span></td><td class="ja">罪悪感<span class="rm">zaiakukan</span></td><td>guilt</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>자부심 · 뿌듯함</td><td class="zh">自豪 · 骄傲<span class="rm">zìháo · jiāo'ào</span></td><td class="ja">誇り<span class="rm">hokori</span></td><td>pride</td><td class="fit" data-f="2">○</td></tr>
+<tr class="n"><td colspan="5"><p>중국어 骄傲는 ‘자랑스럽다’와 ‘오만하다’를 한 단어가 겸한다. 긍정·부정이 갈라지지 않은 채 남아 있는 드문 경우.</p></td></tr>
+<tr><td>민망함 · 창피함</td><td class="zh">不好意思 · 尴尬<span class="rm">bùhǎoyìsi · gāngà</span></td><td class="ja">きまり悪い<span class="rm">kimari warui</span></td><td>embarrassment</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>열등감</td><td class="zh">自卑感<span class="rm">zìbēigǎn</span></td><td class="ja">劣等感<span class="rm">rettōkan</span></td><td>inferiority</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>자괴감</td><td class="zh">自我厌恶<span class="rm">zìwǒ yànwù</span></td><td class="ja">自己嫌悪<span class="rm">jiko ken'o</span></td><td>self-loathing</td><td class="fit" data-f="3">◎</td></tr>
+</tbody></table>
+
+<h3>불안과 긴장 — 고각성 불쾌</h3>
+<table><colgroup><col><col><col><col><col class="g"></colgroup>
+<thead><tr><th class="c1">한국어 KO</th><th class="c2">中文 ZH</th><th class="c3">日本語 JA</th><th class="c4">English EN</th><th></th></tr></thead>
+<tbody>
+<tr><td>불안</td><td class="zh">焦虑 · 不安<span class="rm">jiāolǜ · bù'ān</span></td><td class="ja">不安<span class="rm">fuan</span></td><td>anxiety</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>걱정</td><td class="zh">担心<span class="rm">dānxīn</span></td><td class="ja">心配<span class="rm">shinpai</span></td><td>worry</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>긴장</td><td class="zh">紧张<span class="rm">jǐnzhāng</span></td><td class="ja">緊張<span class="rm">kinchō</span></td><td>nervousness · tension</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>초조함</td><td class="zh">焦躁<span class="rm">jiāozào</span></td><td class="ja">焦り<span class="rm">aseri</span></td><td>impatience · restlessness</td><td class="fit" data-f="2">○</td></tr>
+<tr><td>공포</td><td class="zh">恐怖<span class="rm">kǒngbù</span></td><td class="ja">恐怖<span class="rm">kyōfu</span></td><td>terror · dread</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>짜증</td><td class="zh">烦躁 · 烦<span class="rm">fánzào · fán</span></td><td class="ja">イライラ<span class="rm">iraira</span></td><td>irritation · annoyance</td><td class="fit" data-f="3">◎</td></tr>
+</tbody></table>
+
+<h3>침체와 상실 — 저각성 불쾌</h3>
+<table><colgroup><col><col><col><col><col class="g"></colgroup>
+<thead><tr><th class="c1">한국어 KO</th><th class="c2">中文 ZH</th><th class="c3">日本語 JA</th><th class="c4">English EN</th><th></th></tr></thead>
+<tbody>
+<tr><td>우울</td><td class="zh">忧郁 · 抑郁<span class="rm">yōuyù · yìyù</span></td><td class="ja">憂鬱<span class="rm">yūutsu</span></td><td>depression · melancholy</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>외로움 · 고독</td><td class="zh">孤独 · 寂寞<span class="rm">gūdú · jìmò</span></td><td class="ja">寂しさ · 孤独<span class="rm">sabishisa · kodoku</span></td><td>loneliness · solitude</td><td class="fit" data-f="2">○</td></tr>
+<tr class="n"><td colspan="5"><p>네 언어 모두 ‘혼자임(고독/solitude)’과 ‘혼자여서 아픔(외로움/loneliness)’을 구분한다. 드물게 4자 완전 대응이 되는 이중 구조.</p></td></tr>
+<tr><td>절망</td><td class="zh">绝望<span class="rm">juéwàng</span></td><td class="ja">絶望<span class="rm">zetsubō</span></td><td>despair</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>허무함</td><td class="zh">虚无 · 空虚<span class="rm">xūwú · kōngxū</span></td><td class="ja">虚しさ<span class="rm">munashisa</span></td><td>emptiness · futility</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>무기력</td><td class="zh">无力感<span class="rm">wúlìgǎn</span></td><td class="ja">無気力<span class="rm">mukiryoku</span></td><td>lethargy · apathy</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>후회</td><td class="zh">后悔<span class="rm">hòuhuǐ</span></td><td class="ja">後悔<span class="rm">kōkai</span></td><td>regret</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>지루함 · 심심함</td><td class="zh">无聊<span class="rm">wúliáo</span></td><td class="ja">退屈<span class="rm">taikutsu</span></td><td>boredom</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>서글픔 · 씁쓸함</td><td class="zh">心酸 · 苦涩<span class="rm">xīnsuān · kǔsè</span></td><td class="ja">ほろ苦い · 侘しい<span class="rm">horonigai · wabishii</span></td><td>bittersweet · forlorn</td><td class="fit" data-f="1">△</td></tr>
+</tbody></table>
+
+<h3>긍정과 회복 — 쾌의 여러 결</h3>
+<table><colgroup><col><col><col><col><col class="g"></colgroup>
+<thead><tr><th class="c1">한국어 KO</th><th class="c2">中文 ZH</th><th class="c3">日本語 JA</th><th class="c4">English EN</th><th></th></tr></thead>
+<tbody>
+<tr><td>감사 · 고마움</td><td class="zh">感谢 · 感激<span class="rm">gǎnxiè · gǎnjī</span></td><td class="ja">感謝 · ありがたい<span class="rm">kansha · arigatai</span></td><td>gratitude</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>안도 · 후련함</td><td class="zh">放心 · 安心<span class="rm">fàngxīn · ānxīn</span></td><td class="ja">安心 · ほっとする<span class="rm">anshin · hotto suru</span></td><td>relief</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>만족</td><td class="zh">满足<span class="rm">mǎnzú</span></td><td class="ja">満足<span class="rm">manzoku</span></td><td>satisfaction</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>평온 · 편안함</td><td class="zh">平静 · 安宁<span class="rm">píngjìng · ānníng</span></td><td class="ja">平穏 · 安らぎ<span class="rm">heion · yasuragi</span></td><td>calm · serenity</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>흥분 · 신남</td><td class="zh">兴奋<span class="rm">xīngfèn</span></td><td class="ja">興奮 · わくわく<span class="rm">kōfun · wakuwaku</span></td><td>excitement</td><td class="fit" data-f="1">△</td></tr>
+<tr class="n"><td colspan="5"><p>영어 excited는 일상 대화에서 압도적 빈도로 쓰이는 기본 정서어지만, 한·중·일의 대응어는 문어적이거나 강도가 높아 같은 자리를 채우지 못한다. 고각성 긍정 정서의 사회적 승인도가 문화마다 다르다는 신호.</p></td></tr>
+<tr><td>희망</td><td class="zh">希望<span class="rm">xīwàng</span></td><td class="ja">希望<span class="rm">kibō</span></td><td>hope</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>감동 · 뭉클함</td><td class="zh">感动<span class="rm">gǎndòng</span></td><td class="ja">感動<span class="rm">kandō</span></td><td>being moved · touched</td><td class="fit" data-f="2">○</td></tr>
+<tr class="n"><td colspan="5"><p>한·중·일은 명사(感動)를 갖지만 영어는 수동 분사(moved, touched)로만 표현한다. 명사가 있다는 건 그 상태를 독립된 ‘것’으로 다룬다는 뜻.</p></td></tr>
+</tbody></table>
+
+<h3>타인 지향 정서 — 사이에서 생기는 것</h3>
+<table><colgroup><col><col><col><col><col class="g"></colgroup>
+<thead><tr><th class="c1">한국어 KO</th><th class="c2">中文 ZH</th><th class="c3">日本語 JA</th><th class="c4">English EN</th><th></th></tr></thead>
+<tbody>
+<tr><td>연민 · 안쓰러움</td><td class="zh">同情 · 怜悯<span class="rm">tóngqíng · liánmǐn</span></td><td class="ja">同情 · 哀れみ<span class="rm">dōjō · awaremi</span></td><td>sympathy · pity</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>공감</td><td class="zh">共情 · 同理心<span class="rm">gòngqíng · tónglǐxīn</span></td><td class="ja">共感<span class="rm">kyōkan</span></td><td>empathy</td><td class="fit" data-f="3">◎</td></tr>
+<tr class="n"><td colspan="5"><p>네 언어 모두 20세기 학술 번역어다(독일어 Einfühlung → empathy → 共感 → 공감 → 共情). 감정 어휘가 학문을 타고 국경을 넘은 최근 사례.</p></td></tr>
+<tr><td>존경</td><td class="zh">尊敬<span class="rm">zūnjìng</span></td><td class="ja">尊敬<span class="rm">sonkei</span></td><td>respect</td><td class="fit" data-f="3">◎</td></tr>
+<tr><td>경외</td><td class="zh">敬畏<span class="rm">jìngwèi</span></td><td class="ja">畏敬<span class="rm">ikei</span></td><td>awe</td><td class="fit" data-f="2">○</td></tr>
+<tr><td>미안함 · 송구함</td><td class="zh">过意不去 · 抱歉<span class="rm">guòyìbúqù · bàoqiàn</span></td><td class="ja">申し訳なさ<span class="rm">mōshiwakenasa</span></td><td>feeling sorry</td><td class="fit" data-f="2">○</td></tr>
+<tr><td>고소함 <span class="rm">(남의 불행에)</span></td><td class="zh">幸灾乐祸<span class="rm">xìngzāilèhuò</span></td><td class="ja">いい気味 · ざまあ<span class="rm">ii kimi · zamaa</span></td><td>schadenfreude<span class="rm">← 독일어 차용</span></td><td class="fit" data-f="2">○</td></tr>
+<tr class="n"><td colspan="5"><p>영어만 자국어 단어가 없어 독일어를 그대로 빌려 쓴다. 한·중·일은 각자 고유 표현을 가진 드문 역전 사례.</p></td></tr>
+</tbody></table>
+
+<!-- ================= PART 2 ================= -->
+<div class="part"><span class="n">2부</span><h2>한 언어에만 있는 말</h2><span class="c">59 항목 · 4 언어</span></div>
+<p class="note">‘번역 불가’는 옮길 수 없다는 뜻이 아니라 <b>한 단어로는 옮길 수 없다</b>는 뜻이다. 아래 항목들은 다른 언어에서 설명은 되지만 어휘화되지 않았다. 각 항목의 ‘대응’ 줄에 가장 가까운 말과 무엇이 남는지를 적었다.</p>
+
+<div class="lang ko"><span class="nm">한국어</span><span class="ct">15 항목</span></div>
+<div class="ent">
+<div class="e ko"><p class="h"><span class="t">한</span><span class="r">恨 · han</span></p><p class="d">풀리지 않은 억울함·슬픔·체념이 오랜 시간 눌려 굳은 것. 개인을 넘어 세대와 집단에 축적된다고 여겨지는 정서.</p><p class="m">中 <b>恨</b>은 증오, 日 <b>恨み</b>는 원한으로 대상이 뚜렷한 공격적 감정. 한국어 ‘한’은 대상이 특정되지 않고 체념이 섞였다는 점에서 다름. EN 없음.</p></div>
+<div class="e ko"><p class="h"><span class="t">정</span><span class="r">情 · jeong</span></p><p class="d">함께 보낸 시간이 만들어낸 비자발적 유대. 좋아서가 아니라 오래 겪어서 생기며, 그래서 ‘미운 정’도 정이다.</p><p class="m">中·日 <b>情</b> 모두 ‘정서·인정’ 일반을 뜻해 범위가 훨씬 넓음. EN attachment는 심리학 용어라 일상 온도가 빠짐.</p></div>
+<div class="e ko"><p class="h"><span class="t">억울하다</span><span class="r">eogul-</span></p><p class="d">잘못이 없는데 당했고, 해명할 통로마저 막힌 상태. 부당함 + 무력감 + 삼킴이 한 단어에 압축.</p><p class="m">中 <b>委屈</b>와 거의 1:1. 日 悔しい는 ‘분함’ 쪽으로 기움. EN은 unfairly treated + helpless로 분해 필요.</p></div>
+<div class="e ko"><p class="h"><span class="t">서운하다</span><span class="r">seowun-</span></p><p class="d">가까운 사람이 기대만큼 해주지 않았을 때 남는 옅은 섭섭함. 화내기엔 작고 넘기기엔 남는 크기.</p><p class="m">日 寂しい, 中 失落이 부분적으로 겹치나 ‘관계의 기대치 위반’이라는 핵심이 빠짐.</p></div>
+<div class="e ko"><p class="h"><span class="t">답답하다</span><span class="r">dapdap-</span></p><p class="d">가슴이 눌린 신체감각과 상황이 안 풀리는 인지적 막힘이 분리되지 않은 채 한 단어로 묶인 말.</p><p class="m">中 <b>郁闷</b>, 日 <b>もどかしい</b>가 각각 절반씩 대응. EN frustrated는 신체감각 층이 없음.</p></div>
+<div class="e ko"><p class="h"><span class="t">눈치</span><span class="r">nunchi</span></p><p class="d">말해지지 않은 분위기와 상대의 상태를 읽어내는 감각. 감정이자 사회적 기술.</p><p class="m">日 <b>空気を読む</b>, 中 <b>看眼色</b>와 형제어. EN social awareness는 능력 기술이지 그 순간의 긴장감을 못 담음.</p></div>
+<div class="e ko"><p class="h"><span class="t">시원섭섭하다</span><span class="r">siwon-seopseop-</span></p><p class="d">후련함과 아쉬움이 동시에 오는 상태. 졸업, 이별, 오래 끌던 일의 종료에서.</p><p class="m">EN bittersweet가 가장 가깝지만 ‘부담이 사라진 시원함’이 빠짐. 中·日 모두 단일어 없음.</p></div>
+<div class="e ko"><p class="h"><span class="t">짠하다</span><span class="r">jjan-</span></p><p class="d">상대의 처지가 딱해 가슴이 찌릿하게 아린 애정. 연민보다 따뜻하고 사랑보다 아프다.</p><p class="m">中 <b>心疼</b>과 거의 일치. 日 切ない는 자기 감정 쪽으로 기움.</p></div>
+<div class="e ko"><p class="h"><span class="t">뭉클하다</span><span class="r">mungkeul-</span></p><p class="d">목이 메며 뜨거운 것이 차오르는 감동. 눈물 직전의 그 지점.</p><p class="m">日 <b>じんとくる</b>가 유사. EN choked up은 신체 묘사이고 정서명이 아님.</p></div>
+<div class="e ko"><p class="h"><span class="t">애틋하다</span><span class="r">aeteut-</span></p><p class="d">닿을 수 없어서 더 절절해지는 애정. 거리가 감정의 농도를 높이는 구조.</p><p class="m">日 <b>切ない</b>와 가장 가까운 짝. EN은 tender + aching으로 분해.</p></div>
+<div class="e ko"><p class="h"><span class="t">분하다</span><span class="r">bun-</span></p><p class="d">졌거나 당했는데 되갚을 방법이 없어 속에서 끓는 것. 억울함보다 뜨겁고 공격적.</p><p class="m">日 <b>悔しい</b>, 中 <b>不甘心</b>과 삼각 대응. EN chagrin·vexation은 강도가 훨씬 약함.</p></div>
+<div class="e ko"><p class="h"><span class="t">신명 · 흥</span><span class="r">sinmyeong · heung</span></p><p class="d">몸이 저절로 들썩이는 집단적 고양. 개인의 기쁨이 아니라 자리에 번지는 에너지.</p><p class="m">中 <b>热闹</b>가 ‘북적임의 즐거움’으로 일부 겹침. EN the vibe가 최근에야 비슷한 자리를 채움.</p></div>
+<div class="e ko"><p class="h"><span class="t">화병</span><span class="r">火病 · hwa-byung</span></p><p class="d">억눌린 분노가 가슴 답답함·두통·치밀어오름으로 신체화된 상태. DSM-IV에 문화결속증후군으로 등재됐던 사례.</p><p class="m">감정어가 <b>진단명</b>이 된 드문 경우. 대응어가 없어 영문 문헌에서도 hwa-byung으로 표기.</p></div>
+<div class="e ko"><p class="h"><span class="t">정떨어지다</span><span class="r">jeong-tteoreojida</span></p><p class="d">쌓아온 정이 한순간에 떨어져 나가는 것. 관계에 대한 회복 불가 판정의 순간.</p><p class="m">EN 신조어 <b>the ick</b>이 놀랍도록 가까움. 2020년대 영어가 뒤늦게 어휘화한 자리.</p></div>
+<div class="e ko"><p class="h"><span class="t">아깝다</span><span class="r">akkapda</span></p><p class="d">가치 있는 것이 헛되이 쓰이거나 버려질 때의 저항감. 사물·시간·기회·사람 모두에.</p><p class="m">日 <b>もったいない</b>와 거의 일치, 中 <b>可惜</b>도 근접. EN what a waste는 감탄이지 정서명이 아님.</p></div>
+</div>
+
+<div class="lang zh"><span class="nm">中文</span><span class="ct">14 항목</span></div>
+<div class="ent">
+<div class="e zh"><p class="h"><span class="t">委屈</span><span class="r">wěiqu</span></p><p class="d">부당한 대우를 받고도 삼켜야 하는 상태. 아이가 울먹이며 “委屈했다”고 말할 때의 그 감정.</p><p class="m">韓 <b>억울하다</b>와 거의 1:1 대응. 日·EN 단일어 없음.</p></div>
+<div class="e zh"><p class="h"><span class="t">缘分</span><span class="r">yuánfèn</span></p><p class="d">사람과 사람을 만나게 하는 보이지 않는 배치. 감정이면서 동시에 세계관인 말.</p><p class="m">韓 ‘인연’이 가장 가깝고 日 縁(en)도 유사. EN fate는 개인 운명이라 ‘관계 전용’이라는 핵심이 빠짐.</p></div>
+<div class="e zh"><p class="h"><span class="t">撒娇</span><span class="r">sājiāo</span></p><p class="d">친밀함을 전제로 일부러 응석 부리고 어리광 피우는 행동과 그 기분. 관계를 확인하는 놀이.</p><p class="m">日 <b>甘え</b>, 韓 <b>애교·어리광</b>과 삼각 대응. EN needy·clingy는 부정적이라 뜻이 뒤집힘.</p></div>
+<div class="e zh"><p class="h"><span class="t">心疼</span><span class="r">xīnténg</span></p><p class="d">마음이 아프다. 사랑하는 대상이 고생하는 걸 볼 때 오는 아린 통증.</p><p class="m">韓 <b>짠하다</b>와 거의 일치. EN it hurts to see는 문장이지 단어가 아님.</p></div>
+<div class="e zh"><p class="h"><span class="t">舍不得</span><span class="r">shěbude</span></p><p class="d">놓아주기 아까워 차마 하지 못하는 마음. 떠나보내는 것·쓰는 것·버리는 것 모두에.</p><p class="m">‘아깝다 + 차마 못 하겠다’의 결합. 韓·日·EN 모두 두 단어 이상 필요.</p></div>
+<div class="e zh"><p class="h"><span class="t">无奈</span><span class="r">wúnài</span></p><p class="d">어찌할 도리가 없음을 받아들인 뒤 남는 씁쓸한 평정.</p><p class="m">日 <b>仕方ない</b>와 짝. EN helpless는 고통이 남지만 无奈에는 ‘이미 체념을 마쳤다’는 완료감이 있음.</p></div>
+<div class="e zh"><p class="h"><span class="t">纠结</span><span class="r">jiūjié</span></p><p class="d">실타래처럼 얽혀 결정하지 못하고 맴도는 상태. 2000년대 인터넷에서 폭발적으로 확산된 현대 감정어.</p><p class="m">韓 ‘갈등하다’는 대립 구도가 강하고 EN torn은 양자택일에 한정. 纠结은 대상 없이 얽혀 있는 상태까지 포함.</p></div>
+<div class="e zh"><p class="h"><span class="t">郁闷</span><span class="r">yùmèn</span></p><p class="d">가슴이 막혀 울적함. 한국어 답답함과 우울의 중간 지점에 놓인 일상어.</p><p class="m">韓 <b>답답하다</b>가 가장 가까움. 日 鬱陶しい는 ‘성가심’ 쪽으로 기움.</p></div>
+<div class="e zh"><p class="h"><span class="t">不甘心</span><span class="r">bùgānxīn</span></p><p class="d">승복할 수 없음. 결과를 인정하지 못하고 끝내 삼켜지지 않는 마음.</p><p class="m">韓 <b>분하다</b>, 日 <b>悔しい</b>와 삼각 대응. EN 단일어 없음.</p></div>
+<div class="e zh"><p class="h"><span class="t">热闹</span><span class="r">rènao</span></p><p class="d">사람으로 북적이는 소란이 주는 따뜻한 즐거움. 시끄러움이 긍정으로 뒤집힌 말.</p><p class="m">EN lively는 중립적이고 noisy는 부정적이라 ‘소란 = 행복’이라는 평가가 사라짐.</p></div>
+<div class="e zh"><p class="h"><span class="t">面子</span><span class="r">miànzi</span></p><p class="d">사회적 자기 가치의 공적 잔고. 세워지고 깎이는 것이며, 남에게 빌려줄 수도 있다.</p><p class="m">韓 ‘체면’, 日 ‘面目’이 대응. EN face는 이 중국어에서 직역 차용된 표현(save face).</p></div>
+<div class="e zh"><p class="h"><span class="t">义气</span><span class="r">yìqì</span></p><p class="d">의리에서 나오는 뜨거운 유대감. 손해를 감수하고 동료 편에 서게 만드는 감정.</p><p class="m">日 <b>義理</b>는 의무 쪽, 韓 ‘의리’는 중간. EN loyalty는 차갑고 계약적.</p></div>
+<div class="e zh"><p class="h"><span class="t">感慨</span><span class="r">gǎnkǎi</span></p><p class="d">세월과 변화 앞에서 절로 나오는 깊은 탄식. 슬픔도 기쁨도 아닌 두터운 소회.</p><p class="m">日 <b>感慨深い</b>가 동일 어원. EN은 반드시 구(a sense of how much has changed)로 풀어야 함.</p></div>
+<div class="e zh"><p class="h"><span class="t">佛系</span><span class="r">fóxì</span></p><p class="d">‘불교식’. 경쟁과 욕심을 내려놓고 될 대로 되라는 식으로 사는 현대 청년의 정서 태도(2017~).</p><p class="m">日 さとり世代, EN chill과 겹치나 ‘과열 경쟁에 대한 방어’라는 사회적 맥락이 고유.</p></div>
+</div>
+
+<div class="lang ja"><span class="nm">日本語</span><span class="ct">16 항목</span></div>
+<div class="ent">
+<div class="e ja"><p class="h"><span class="t">甘え</span><span class="r">amae</span></p><p class="d">상대가 받아줄 것을 전제하고 기대는 마음. 도이 다케오가 일본 사회 심리의 핵심으로 지목한 개념.</p><p class="m">中 <b>撒娇</b>, 韓 <b>어리광</b>과 대응하나 amae는 성인 사이·조직 안에서도 작동하는 더 넓은 개념.</p></div>
+<div class="e ja"><p class="h"><span class="t">物の哀れ</span><span class="r">mono no aware</span></p><p class="d">사물이 스러진다는 사실 자체에서 오는 애잔함. 헤이안 문학의 미의식이 감정어가 된 경우.</p><p class="m">EN pathos of things로 번역되지만 ‘덧없음을 아름다움으로 받아들인다’는 평가가 빠짐.</p></div>
+<div class="e ja"><p class="h"><span class="t">侘び寂び</span><span class="r">wabi-sabi</span></p><p class="d">불완전하고 낡고 미완인 것에서 느끼는 고요한 아름다움.</p><p class="m">미학 용어이면서 정서 상태. 韓·中·EN 모두 원어를 그대로 차용.</p></div>
+<div class="e ja"><p class="h"><span class="t">幽玄</span><span class="r">yūgen</span></p><p class="d">다 드러나지 않아 오히려 깊은 것 앞에서의 아득함. 노(能)의 핵심 정조.</p><p class="m">EN profound mystery로 옮기지만 ‘감춰짐이 곧 깊이’라는 구조가 사라짐.</p></div>
+<div class="e ja"><p class="h"><span class="t">切ない</span><span class="r">setsunai</span></p><p class="d">가슴이 조여드는 달콤씁쓸한 아픔. 그리움·사랑·상실이 한 단어 안에 겹쳐 있다.</p><p class="m">韓 <b>애틋하다·짠하다</b>가 절반씩 나눠 가짐. EN은 bittersweet + aching으로 분해.</p></div>
+<div class="e ja"><p class="h"><span class="t">懐かしい</span><span class="r">natsukashii</span></p><p class="d">향수. 단 한국어 ‘그립다’와 달리 즉각적이고 긍정적인 반응어 — 옛 물건을 보고 곧바로 터져나오는 감탄.</p><p class="m">韓 ‘그립다’는 결핍과 아픔을 품지만 natsukashii는 순수하게 기분 좋은 회상. EN nostalgic은 감탄사로 못 씀.</p></div>
+<div class="e ja"><p class="h"><span class="t">仕方ない</span><span class="r">shikata ga nai</span></p><p class="d">어쩔 수 없다. 체념이라기보다 상황을 받아들이고 다음으로 넘어가기 위한 문화적 대처 장치.</p><p class="m">中 <b>无奈</b>와 짝. EN it can't be helped는 같은 뜻이지만 미덕으로 여겨지지는 않음.</p></div>
+<div class="e ja"><p class="h"><span class="t">遠慮</span><span class="r">enryo</span></p><p class="d">상대를 배려해 스스로 물러서는 절제. 사양하는 마음이자 그렇게 해야 한다는 압력.</p><p class="m">韓 ‘사양·조심스러움’이 부분 대응. EN restraint는 자기통제일 뿐 관계 배려가 빠짐.</p></div>
+<div class="e ja"><p class="h"><span class="t">義理</span><span class="r">giri</span></p><p class="d">갚아야만 하는 사회적 부채로서의 감정. 좋아서가 아니라 도리여서 움직이게 만드는 힘.</p><p class="m">韓 ‘의리’는 자발적 우정 쪽, 中 <b>义气</b>는 뜨거운 쪽. giri는 차갑고 의무적이라는 점이 다름.</p></div>
+<div class="e ja"><p class="h"><span class="t">恩</span><span class="r">on</span></p><p class="d">받은 은혜의 무게. 감사가 아니라 ‘갚아야 할 잔액’으로 경험되는 감정.</p><p class="m">韓 ‘은혜’, 中 ‘恩情’이 대응하나 on은 사회적 부채 계산의 단위로 훨씬 강하게 작동.</p></div>
+<div class="e ja"><p class="h"><span class="t">悔しい</span><span class="r">kuyashii</span></p><p class="d">졌을 때, 실력이 모자랐을 때 치미는 분함. 스포츠 인터뷰에서 가장 자주 나오는 감정어.</p><p class="m">韓 <b>분하다</b>, 中 <b>不甘心</b>과 삼각 대응. EN frustrated·gutted는 강도와 초점이 다름.</p></div>
+<div class="e ja"><p class="h"><span class="t">気まずい</span><span class="r">kimazui</span></p><p class="d">두 사람 사이의 공기가 어색하게 굳은 상태. 관계에 생긴 미세한 균열의 감각.</p><p class="m">EN <b>awkward</b>에 가장 가까운 동아시아 단어. 韓 ‘어색하다’는 낯섦 쪽이라 갈등의 잔여가 빠짐.</p></div>
+<div class="e ja"><p class="h"><span class="t">もったいない</span><span class="r">mottainai</span></p><p class="d">가치 있는 것이 버려지는 데 대한 죄책감 섞인 아쉬움. 환경 운동의 표어가 되기도 했다.</p><p class="m">韓 <b>아깝다</b>와 거의 일치, 中 <b>可惜</b>도 근접. EN 단일어 없음.</p></div>
+<div class="e ja"><p class="h"><span class="t">生きがい</span><span class="r">ikigai</span></p><p class="d">아침에 일어날 이유가 주는 정서적 충족. 삶의 의미가 감정으로 체험되는 상태.</p><p class="m">영어권이 원어 그대로 차용. 韓 ‘삶의 보람’이 가장 가까움.</p></div>
+<div class="e ja"><p class="h"><span class="t">しんみり</span><span class="r">shinmiri</span></p><p class="d">떠들썩함이 가라앉고 마음이 차분히 젖어드는 분위기. 개인 감정이 아니라 자리 전체의 정조.</p><p class="m">韓 ‘숙연하다’가 부분 대응하나 슬픔에 한정. EN 없음.</p></div>
+<div class="e ja"><p class="h"><span class="t">尊い</span><span class="r">tōtoi</span></p><p class="d">본래 ‘고귀하다’였으나 현대 팬덤에서 ‘너무 좋아서 말이 안 나옴’을 뜻하는 감탄으로 재활용된 말.</p><p class="m">감정어가 공동체 안에서 새 의미를 획득하는 실시간 사례. 韓 ‘귀하다→소중하다’와 궤적이 유사.</p></div>
+</div>
+
+<div class="lang en"><span class="nm">English · American</span><span class="ct">14 항목</span></div>
+<div class="ent">
+<div class="e en"><p class="h"><span class="t">frustrated</span></p><p class="d">목표로 가는 길이 막혔을 때의 짜증과 무력이 뒤섞인 상태. 영어권 일상 감정어의 핵심 축.</p><p class="m">韓 <b>답답하다</b>, 中 <b>郁闷</b>, 日 <b>もどかしい</b>가 각각 일부만 받음. 한국어는 ‘프러스트레이션’을 그대로 쓰기도 함.</p></div>
+<div class="e en"><p class="h"><span class="t">excited</span></p><p class="d">앞일에 대한 고각성 긍정 기대. 하루에도 몇 번씩 쓰이는 기본어.</p><p class="m">韓 ‘신난다·설렌다’, 日 わくわく가 가깝지만 빈도와 사용 범위가 크게 다름. 고각성 긍정의 표출을 문화가 얼마나 승인하는가의 지표.</p></div>
+<div class="e en"><p class="h"><span class="t">awkward</span></p><p class="d">사회적 상황이 매끄럽지 않을 때의 불편 전반. 사람·순간·침묵 모두에 붙는다.</p><p class="m">日 <b>気まずい</b>가 가장 근접. 韓 ‘어색하다’와 ‘민망하다’로 갈라짐.</p></div>
+<div class="e en"><p class="h"><span class="t">cringe</span></p><p class="d">남의 행동을 보며 내가 대신 오그라드는 감각. 2010년대 인터넷이 만들어 정착시킨 감정 범주.</p><p class="m">韓 ‘오글거리다’가 거의 동시대에 독립적으로 생겨난 쌍둥이 어휘. 中 尴尬, 日 痛い가 부분 대응.</p></div>
+<div class="e en"><p class="h"><span class="t">FOMO</span><span class="r">fear of missing out</span></p><p class="d">남들이 누리는 무언가를 나만 놓칠까 봐 드는 불안(2004년 조어).</p><p class="m">네트워크 사회가 만든 신종 정서. 韓·中·日 모두 원어를 그대로 수입.</p></div>
+<div class="e en"><p class="h"><span class="t">overwhelmed</span></p><p class="d">감당 용량을 초과해 압도된 상태. 업무·감정·정보 모두에 쓴다.</p><p class="m">韓 ‘벅차다’는 긍정 뉘앙스가 섞여 정확히 겹치지 않음. 中 不知所措는 행동 마비 쪽.</p></div>
+<div class="e en"><p class="h"><span class="t">vulnerable</span></p><p class="d">약함을 기꺼이 드러내는 상태. 2010년대 이후 부정 → 긍정으로 가치가 재배치된 드문 감정어.</p><p class="m">韓 ‘취약하다’는 여전히 부정어. 감정 어휘의 평가값이 한 세대 만에 뒤집힌 사례.</p></div>
+<div class="e en"><p class="h"><span class="t">closure</span></p><p class="d">사건을 감정적으로 매듭지어 더는 열려 있지 않은 상태. 심리치료 어휘가 일상어가 된 경우.</p><p class="m">동아시아 3국 모두 단일어 없음. 韓 ‘매듭짓다·정리되다’로 풀어야 함.</p></div>
+<div class="e en"><p class="h"><span class="t">validation</span></p><p class="d">내 감정이 타당하다고 타인에게 인정받는 경험과 그 안도.</p><p class="m">韓 ‘인정받음’은 성취 인정 쪽이라 ‘감정의 정당성’이라는 핵심이 빠짐.</p></div>
+<div class="e en"><p class="h"><span class="t">petty</span></p><p class="d">사소한 일로 옹졸하게 구는 상태 — 그러나 스스로 그걸 알면서 즐기는 뉘앙스.</p><p class="m">韓 ‘쫀쫀하다’가 가깝지만 자기 인식 섞인 유희가 빠짐.</p></div>
+<div class="e en"><p class="h"><span class="t">spite</span></p><p class="d">내 손해를 감수하고서라도 상대를 해하고 싶은 동기. 행동경제학 실험의 단골 변수.</p><p class="m">韓 ‘앙심’이 가깝지만 ‘자기 비용 감수’라는 구조가 명시되지 않음.</p></div>
+<div class="e en"><p class="h"><span class="t">smug</span></p><p class="d">자기 옳음에 만족해 은근히 티 내는 상태.</p><p class="m">韓 ‘의기양양’은 긍정, ‘잘난 척’은 행동 묘사. smug는 내면 상태 자체를 가리킴.</p></div>
+<div class="e en"><p class="h"><span class="t">hangry</span><span class="r">hungry + angry</span></p><p class="d">배고픔에서 오는 짜증. 2018년 옥스퍼드 사전 등재.</p><p class="m">생리적 상태와 정서의 결합을 어휘화한 사례. 다른 세 언어는 두 문장으로 설명해야 함.</p></div>
+<div class="e en"><p class="h"><span class="t">the ick</span></p><p class="d">호감이던 상대에게 사소한 계기로 갑자기 정이 뚝 떨어지는 순간(2020년대).</p><p class="m">韓 <b>정떨어지다</b>와 구조가 거의 동일. 서로 무관하게 같은 자리를 어휘화한 수렴 진화의 사례.</p></div>
+</div>
+
+<!-- ================= PART 3 ================= -->
+<div class="part"><span class="n">3부</span><h2>겹치는 자리, 비어 있는 자리</h2><span class="c">6 패턴</span></div>
+<p class="note">2부를 가로질러 읽으면 패턴이 보인다. 어떤 정서는 세 동아시아 언어가 나란히 어휘를 가졌고 영어에만 없으며, 그 반대도 있다. 무엇이 어휘화됐는지는 그 사회가 무엇을 자주 다뤄야 했는지를 가리킨다.</p>
+
+<div class="f"><span class="tg">동아시아 전용</span><div>
+<p class="chain"><span class="cp ko">억울하다</span><span class="eq">=</span><span class="cp zh">委屈</span><span class="eq">≈</span><span class="cp ja">悔しい</span><span class="eq">→</span><span class="cp no">EN 없음</span></p>
+<h4>부당함 + 무력감 + 삼킴을 한 단어로</h4>
+<p>세 언어 모두 “내가 잘못하지 않았는데 당했고, 그것을 풀 수단이 없다”를 단일 어휘로 가진다. 영어는 unfairly treated와 powerless로 분해해야 한다. 위계가 촘촘하고 이의 제기 통로가 좁은 사회에서 이 상태가 <b>자주 반복되는 표준 상황</b>이었다는 뜻이다.</p></div></div>
+
+<div class="f"><span class="tg">동아시아 전용</span><div>
+<p class="chain"><span class="cp ko">어리광 · 애교</span><span class="eq">=</span><span class="cp zh">撒娇</span><span class="eq">=</span><span class="cp ja">甘え</span><span class="eq">→</span><span class="cp no">EN 부정어만</span></p>
+<h4>기대는 것이 긍정일 수 있다</h4>
+<p>영어의 needy·clingy는 모두 부정적이다. 동아시아 3국은 <b>친밀한 관계에서의 의존을 긍정적으로 어휘화</b>했다. 독립을 성숙의 기준으로 놓는 문화와, 상호의존을 성숙으로 놓는 문화의 차이가 어휘 층위에 그대로 남아 있다.</p></div></div>
+
+<div class="f"><span class="tg">동아시아 전용</span><div>
+<p class="chain"><span class="cp ko">눈치</span><span class="eq">=</span><span class="cp ja">空気を読む</span><span class="eq">=</span><span class="cp zh">看眼色</span><span class="eq">→</span><span class="cp no">EN 구(句)로만</span></p>
+<h4>말해지지 않은 것을 읽는 능력에 이름이 있다</h4>
+<p>고맥락 문화에서는 발화되지 않은 정보를 읽는 일이 상시 과제다. 그래서 그 행위에 전용 동사가 생기고, 못 했을 때를 가리키는 말(눈치 없다, KY)까지 파생된다. 어휘의 밀도는 그 사회가 어디에 인지 자원을 쓰는지의 지도다.</p></div></div>
+
+<div class="f"><span class="tg">영어 전용</span><div>
+<p class="chain"><span class="cp en">frustrated</span><span class="cp en">closure</span><span class="cp en">validation</span><span class="cp en">vulnerable</span><span class="eq">→</span><span class="cp no">동아시아 단일어 없음</span></p>
+<h4>심리치료실에서 나와 일상어가 된 말들</h4>
+<p>영어에만 있는 감정어는 대체로 <b>개인의 내면 상태를 기술하는 임상·상담 어휘</b>가 대중화된 것들이다. 동아시아 고유어가 주로 <b>관계와 위계</b>를 가리키는 것과 정확히 대칭이다. 전자는 “내 안에서 무슨 일이 일어나는가”, 후자는 “우리 사이에 무슨 일이 일어나는가”를 정밀하게 다룬다.</p></div></div>
+
+<div class="f"><span class="tg">수렴</span><div>
+<p class="chain"><span class="cp ko">정떨어지다</span><span class="eq">≈</span><span class="cp en">the ick</span><span class="eq">·</span><span class="cp ko">오글거리다</span><span class="eq">≈</span><span class="cp en">cringe</span></p>
+<h4>서로 모른 채 같은 자리에 이름을 붙이다</h4>
+<p>두 쌍 모두 2010~2020년대에 각자 인터넷 공동체에서 독립적으로 생겨났다. 감정 어휘가 고정된 전통이 아니라 <b>지금도 새로 만들어지고 있는 것</b>이며, 비슷한 사회적 조건이 비슷한 분할선을 만든다는 증거다.</p></div></div>
+
+<div class="f"><span class="tg">역전</span><div>
+<p class="chain"><span class="cp ko">고소하다</span><span class="cp zh">幸灾乐祸</span><span class="cp ja">いい気味</span><span class="eq">vs</span><span class="cp en">schadenfreude (독)</span></p>
+<h4>영어가 빌려 쓰는 자리</h4>
+<p>남의 불행에서 느끼는 은근한 즐거움은 한·중·일 모두 고유 표현을 가졌지만 영어는 독일어를 차용한다. ‘번역 불가 어휘’가 어느 한 문화의 특권이 아니라 <b>모든 언어에 각자의 빈칸</b>이 있다는 점을 보여주는 사례다.</p></div></div>
+
+<div class="close">
+<p><b>정리하면</b> — 네 언어는 같은 감정 지형 위에 서 있다. 쾌–불쾌와 각성이라는 두 축, 그리고 그 위의 기본 정서 여섯은 거의 그대로 겹친다. 갈라지는 것은 <b>그 연속적인 공간을 어디서 잘라 이름을 붙였는가</b>이다.</p>
+<p>그래서 ‘번역되지 않는 감정’은 다른 언어 사용자가 <b>느끼지 못하는</b> 감정이 아니다. 느끼지만 <b>한 덩어리로 묶어 부를 이름이 없는</b> 감정이다. 이름이 생기면 그 상태는 더 또렷하게 지각되고, 더 쉽게 전달되고, 더 다루기 쉬워진다 — 정서 조절 연구에서 말하는 <b>감정 입자도(emotional granularity)</b>이며, 훈련으로 높일 수 있는 능력이다.</p>
+<p>즉 이 표는 어휘 목록이 아니라 <b>네 개의 서로 다른 해상도 설정</b>이다. 다른 언어의 감정어를 배우는 일은 새 단어를 외우는 게 아니라, 내 감정 공간에 없던 <b>분할선을 하나 더 긋는</b> 일에 가깝다.</p>
+</div>
+
+<div class="foot">
+<p><b>작성 기준</b> — ‘번역 불가’ 판정은 <i>단일 어휘 대응이 존재하는가</i>를 기준으로 했다. 설명적 번역은 대부분 가능하므로, 여기서의 불가는 “한 단어로는 못 옮긴다”는 뜻이다.</p>
+<p><b>표기</b> — 중국어는 표준중국어(보통화) 간체 + 병음. 일본어는 헵번식 로마자(장음 ō/ū). 영어는 미국 현대 구어 기준이며 신조어는 정착 연도를 병기했다.</p>
+<p><b>한계</b> — 정합도 등급과 의미 폭 비교는 사전적 정의만이 아니라 실제 사용 맥락·발화 빈도를 함께 고려한 판단이며, 논쟁의 여지가 있는 항목이 포함되어 있다. 특히 ‘한(恨)’의 범위와 역사성, ‘甘え’의 일본 특수성 주장은 학계에서 계속 재검토되고 있는 주제다.</p>
+<p><b>구성</b> — 1부 47항목 / 2부 59항목 / 3부 6패턴, 총 106개 어휘. 본인 정리용 고밀도 레이아웃.</p>
+</div>
+
+</div>
+</body>
+</html>
